@@ -22,9 +22,10 @@ pipeline {
         }
         stage('Test') {
             steps {
-                sh 'venv/bin/python -m py_compile app/app.py'
-                echo 'Python syntax check passed'
+                sh 'venv/bin/python -m pytest -v'
+                echo 'Automated tests completed'
             }
         }
     }
 }
+
