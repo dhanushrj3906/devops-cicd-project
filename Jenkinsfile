@@ -3,7 +3,6 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                echo 'Source code checkout stage'
                 checkout scm
             }
         }
@@ -24,6 +23,19 @@ pipeline {
             steps {
                 sh 'venv/bin/python -m pytest -v'
                 echo 'Automated tests completed'
+            }
+        }
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t flask-devops-app:3.0 .'
+            }
+        }
+        stage('Docker Deploy') {
+            steps {
+                sh '''
+                    docker rm -f flask-app-v2 || true
+                    docker run -d -p 5001:5000 --restart unless-stopped --name flask-app-v2 flask-devops-app:3.0
+                '''
             }
         }
     }
